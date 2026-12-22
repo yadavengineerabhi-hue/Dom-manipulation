@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM Manipulation — Text & Style Changer</title>
+  <style>
+    :root {
+      --ink: #19211f;
+      --muted: #68736f;
+      --cream: #f7f4ec;
+      --card: rgba(255, 255, 255, 0.82);
+      --sage: #9db3a3;
+      --sage-dark: #5d7466;
+      --coral: #ee8d79;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(238, 141, 121, 0.28), transparent 24%),
+        radial-gradient(circle at 88% 82%, rgba(157, 179, 163, 0.42), transparent 28%),
+        var(--cream);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border: 1px solid rgba(93, 116, 102, 0.16);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    body::before {
+      top: -190px;
+      right: -70px;
+    }
+
+    body::after {
+      bottom: -230px;
+      left: -50px;
+    }
+
+    .card {
+      position: relative;
+      width: min(620px, 100%);
+      padding: 48px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(65, 78, 69, 0.16);
+      backdrop-filter: blur(12px);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--sage-dark);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    #message {
+      min-height: 96px;
+      margin: 0 0 28px;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 7vw, 3.6rem);
+      line-height: 1.08;
+      transition: color 0.35s ease, transform 0.35s ease;
+    }
+
+    #message.pop {
+      transform: scale(1.04);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      padding: 0 18px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #dce3de;
+      border-radius: 14px;
+      outline: none;
+      font: inherit;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 4px rgba(157, 179, 163, 0.18);
+    }
+
+    button {
+      height: 52px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      font: 800 0.92rem "Trebuchet MS", "Segoe UI", sans-serif;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #changeText {
+      color: white;
+      background: var(--sage-dark);
+      box-shadow: 0 10px 24px rgba(93, 116, 102, 0.22);
+    }
+
+    #changeText:hover {
+      background: #4f6658;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 34px 20px;
+        border-radius: 22px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">JavaScript playground</p>
+    <p id="message">Welcome to JavaScript Lab!</p>
+
+    <div class="controls">
+      <input type="text" id="textInput" placeholder="Type something new..." autocomplete="off">
+      <button type="button" id="changeText">Change Text</button>
+      <div class="actions">
+        <button type="button" id="changeStyle">Change Style</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const paragraph = document.getElementById("message");
+    const textInput = document.getElementById("textInput");
+    const changeTextButton = document.getElementById("changeText");
+    const changeStyleButton = document.getElementById("changeStyle");
+    const textColors = ["#d84c4c", "#3b82b5", "#4a8f67", "#8062a8"];
+    const fontSizes = ["2rem", "2.5rem", "3rem", "3.5rem"];
+    let styleIndex = 0;
+
+    function changeAppearance() {
+      paragraph.style.color = textColors[styleIndex];
+      paragraph.style.fontSize = fontSizes[styleIndex];
+      styleIndex = (styleIndex + 1) % textColors.length;
+      paragraph.classList.add("pop");
+      setTimeout(() => paragraph.classList.remove("pop"), 350);
+    }
+
+    function updateText() {
+      const newText = textInput.value.trim();
+      if (newText) {
+        paragraph.textContent = newText;
+        changeAppearance();
+        textInput.value = "";
+      } else {
+        textInput.focus();
+      }
+    }
+
+    changeTextButton.addEventListener("click", updateText);
+
+    changeStyleButton.addEventListener("click", changeAppearance);
+
+    textInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") updateText();
+    });
+
+  </script>
+</body>
+</html>
